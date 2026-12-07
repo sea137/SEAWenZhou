@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest'
+import {coverPalette,coverColor,coverInk,coverImageSize,clampCoverTransform,validateCoverOptions} from '../../src/wenzhou/cover-model'
+describe('封面取景与配色',()=>{
+ it('旧四种配色保持实际颜色，新配色与自定义颜色统一应用',()=>{expect(coverPalette).toHaveLength(16);expect(coverColor({tone:1,image:'',fit:'contain'})).toBe('#c9c7bb');expect(coverColor({tone:2,image:'',fit:'contain',customColor:'#123456'})).toBe('#123456');expect(coverInk('#ffffff')).toBe('#263632');expect(coverInk('#111111')).toBe('#f7f5ef')})
+ it('裁剪在完整图片上缩放和平移，不提前丢掉边缘，拉伸单独改变比例',()=>{expect(coverImageSize(2,'cover')).toEqual({width:'auto',height:'100%'});expect(coverImageSize(.3,'cover')).toEqual({width:'100%',height:'auto'});expect(coverImageSize(2,'contain')).toEqual({width:'100%',height:'auto'});expect(coverImageSize(2,'fill')).toEqual({width:'100%',height:'100%'});expect(clampCoverTransform({tone:0,image:'',fit:'cover'},2,{zoom:1,x:900,y:900})).toEqual({zoom:1,x:100,y:0});expect(clampCoverTransform({tone:0,image:'',fit:'fill'},2,{zoom:2,x:90,y:90})).toEqual({zoom:2,x:50,y:50})})
+ it('拦截损坏取景值和颜色，旧封面无取景配置可继续读取',()=>{expect(()=>validateCoverOptions({tone:0,image:'',fit:'contain'})).not.toThrow();for(const patch of [{tone:16},{tone:.5},{customColor:'red'},{transform:{zoom:Infinity,x:0,y:0}},{transform:{zoom:1,x:0,y:301}}])expect(()=>validateCoverOptions({tone:0,image:'',fit:'cover',...patch})).toThrow()})
+})

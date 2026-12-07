@@ -1,0 +1,9 @@
+import {it,expect} from 'vitest'
+import {storedZip} from '../services/__tests__/epub-test-fixture'
+import {extractEpubChapters} from '../services/epub-extraction-service'
+it('EPUB2优先目录章名，扉页和后记独立分类，正文不改变',async()=>{
+ const chapters=await extractEpubChapters(storedZip({'META-INF/container.xml':'<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>','book.opf':'<package><metadata><dc:title>测试小说</dc:title></metadata><manifest><item id="toc" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="front" href="front.html" media-type="text/html"/><item id="a" href="a.html" media-type="text/html"/><item id="back" href="back.html" media-type="text/html"/></manifest><spine><itemref idref="front"/><itemref idref="a"/><itemref idref="back"/></spine></package>','toc.ncx':'<ncx><navMap><navPoint><navLabel><text>第一卷 1.相遇</text></navLabel><content src="a.html"/></navPoint></navMap></ncx>','front.html':'<html><title>测试小说</title><body>测试小说 作者甲</body></html>','a.html':'<html><title>part0001</title><body>未改动的正文。</body></html>','back.html':'<html><h1>后记</h1><body>后记文字。</body></html>'}));expect(chapters[0].role).toBe('frontmatter');expect(chapters[1].title).toBe('第一卷 1.相遇');expect(chapters[1].content).toBe('未改动的正文。');expect(chapters[2].role).toBe('backmatter')
+})
+it('EPUB3只从语义目录取章名，片段链接不破坏导入',async()=>{
+ const chapters=await extractEpubChapters(storedZip({'META-INF/container.xml':'<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>','book.opf':'<package><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="a" href="a.html" media-type="text/html"/></manifest><spine><itemref idref="a"/></spine></package>','nav.xhtml':'<html><body><nav epub:type="toc"><a href="#self">本页</a><a href="a.html#start">第一章 原目录章名</a></nav></body></html>','a.html':'<html><title>generated0001</title><body>正文甲。</body></html>'}));expect(chapters[0].title).toBe('第一章 原目录章名')
+})

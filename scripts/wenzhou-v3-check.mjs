@@ -1,0 +1,131 @@
+import { _electron as electron } from 'playwright'
+import { expect } from 'playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+const root = path.resolve('../..'), testRoot = path.join(root, 'work', 'wenzhou-v3-check-' + Date.now()), out = path.join(root, 'outputs', '海京文舟-' + JSON.parse(fs.readFileSync('package.json')).version, '实际界面')
+fs.mkdirSync(testRoot, { recursive: true }); fs.mkdirSync(out, { recursive: true })
+const env = { ...process.env, WENZHOU_LIBRARY_ROOT: path.join(testRoot, '资料', '作品') }; delete env.ELECTRON_RUN_AS_NODE
+const packaged = process.env.WENZHOU_TEST_EXE, results = { steps: [], errors: [], packaged: Boolean(packaged), confirmations: [], fontCount: 0 }
+let app
+const pass = text => { results.steps.push(text); console.log('PASS ' + text) }
+const start = async () => {
+  const instance = await electron.launch({ executablePath: packaged || path.join(root, 'work', 'electron-runtime', 'electron.exe'), args: [...(packaged ? [] : [path.resolve('build-wenzhou-app')]), '--user-data-dir=' + path.join(testRoot, 'profile')], env })
+  const page = await instance.firstWindow(); await instance.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1600, 1000)); page.on('pageerror', e => results.errors.push(e.message))
+  await expect(page.getByRole('heading', { name: '我的书架', exact: true })).toBeVisible()
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).version).toBe(JSON.parse(fs.readFileSync('package.json')).version)
+  return [instance, page]
+}
+const setReplies = async replies => app.evaluate(({ dialog }, responses) => { globalThis.__wzPrompts = []; globalThis.__wzReplies = responses; dialog.showMessageBox = async (_win, options) => { globalThis.__wzPrompts.push({ title: options.title, message: options.message, buttons: options.buttons, defaultId: options.defaultId }); return { response: globalThis.__wzReplies.shift() ?? 0 } } }, replies)
+const prompts = async () => app.evaluate(() => globalThis.__wzPrompts)
+try {
+  let page; [app, page] = await start()
+  const project = await page.evaluate(() => window.wenzhou.createBook({ title: '工作区验收', author: '海京', description: '独立验证作品', targetWords: 0 })), bookId = project.book.id
+  await page.reload(); await page.getByRole('button', { name: '打开作品 工作区验收', exact: true }).click()
+  await page.locator('.cm-content').fill('这是用于验证侧栏、导航与字体的正文。\n布局变化不能丢失正在写的文字。')
+  const resize = async (label, delta) => { const bar = page.getByRole('separator', { name: label, exact: true }); const box = await bar.boundingBox(); await page.mouse.move(box.x + box.width / 2, box.y + 150); await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + delta, box.y + 150, { steps: 8 }); await page.mouse.up() }
+  await resize('调整章节目录宽度', 70)
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.leftPanelWidth).toBeGreaterThan(310)
+  await resize('调整本章资料宽度', -65)
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.rightPanelWidth).toBeGreaterThan(330)
+  await page.getByRole('button', { name: '隐藏本章资料', exact: true }).click()
+  await expect(page.getByRole('button', { name: '展开本章资料', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '展开本章资料', exact: true }).click()
+  await page.getByRole('button', { name: '隐藏章节目录', exact: true }).click()
+  await page.getByRole('button', { name: '展开章节目录', exact: true }).click()
+  pass('真实鼠标拉伸左右侧栏，隐藏后可展开，宽度已写入设置')
+  const outlineIndex = (await page.evaluate(() => window.wenzhou.boot())).preferences.navigationOrder.indexOf('outline')
+  await page.locator('[data-tab-id=ideas]').dragTo(page.locator('[data-tab-id=outline]'))
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.navigationOrder[outlineIndex]).toBe('ideas')
+  await page.locator('[data-tab-id=ideas]').focus(); await page.locator('[data-tab-id=ideas]').press('Alt+ArrowRight')
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.navigationOrder[outlineIndex + 1]).toBe('ideas')
+  for (const [label, key] of [['底部','bottom'],['右侧','right'],['左侧','left'],['顶部','top']]) { await page.getByRole('button', { name: '调整导航位置', exact: true }).click(); await page.getByRole('button', { name: label, exact: true }).click(); await expect(page.locator('.wz-workspace-frame')).toHaveClass(new RegExp('nav-' + key)) }
+  await page.screenshot({ path: path.join(out, '01-可调整写作工作区.png') })
+  pass('导航按钮鼠标拖动排序、键盘排序与四边停靠实际生效')
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(900, 720)); await expect.poll(() => page.evaluate(() => innerWidth)).toBe(900)
+  await page.getByRole('button', { name: '调整导航位置', exact: true }).click(); await page.getByRole('button', { name: '左侧', exact: true }).click()
+  expect(await page.locator('.wz-app').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await expect(page.locator('.cm-content')).toBeVisible()
+  await page.getByRole('button', { name: '隐藏本章资料', exact: true }).click(); await page.getByRole('button', { name: '隐藏章节目录', exact: true }).click()
+  await page.screenshot({ path: path.join(out, '02-小窗口与折叠侧栏.png') })
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1600, 1000)); await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1600)
+  await page.getByRole('button', { name: '展开本章资料', exact: true }).click(); await page.getByRole('button', { name: '展开章节目录', exact: true }).click()
+  await page.getByRole('button', { name: '调整导航位置', exact: true }).click(); await page.getByRole('button', { name: '顶部', exact: true }).click()
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  expect((await page.evaluate(id => window.wenzhou.openBook(id), bookId)).chapters[0].body).toContain('布局变化不能丢失')
+  pass('900×720小窗口无整页横向溢出，折叠可用且正文保留')
+  await page.getByRole('button', { name: '设置', exact: true }).click()
+  const fonts = await page.evaluate(() => window.wenzhou.fonts()); results.fontCount = fonts.length; expect(fonts.length).toBeGreaterThan(20)
+  await page.getByRole('button', { name: '浏览与预览字体', exact: true }).click()
+  await page.getByRole('textbox', { name: '搜索字体', exact: true }).fill('Arial')
+  await expect(page.locator('.font-card').first()).toBeVisible()
+  await page.screenshot({ path: path.join(out, '03-系统字体与预览.png') })
+  await page.locator('.font-card').filter({ has: page.locator('strong', { hasText: /^Arial$/ }) }).click()
+  await page.getByRole('button', { name: '完成', exact: true }).click()
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.fontFamily).toBe('Arial')
+  await page.getByRole('slider', { name: '字号', exact: true }).focus(); await page.getByRole('slider', { name: '字号', exact: true }).press('End')
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.fontSize).toBe(96)
+  await page.getByRole('slider', { name: '字号', exact: true }).press('Home')
+  await expect.poll(async () => (await page.evaluate(() => window.wenzhou.boot())).preferences.fontSize).toBe(10)
+  await page.getByRole('button', { name: '恢复默认布局', exact: true }).click()
+  await page.getByRole('button', { name: '返回写作', exact: true }).click()
+  pass(`读取${fonts.length}个系统字体家族，搜索与样张选择、10–96px字号范围均生效`)
+  const data = await page.evaluate(async id => {
+    const api = window.wenzhou
+    let p = await api.openBook(id), volumeId = p.book.volumes[0].id
+    p = await api.mutateBook(id, { kind: 'add-chapter', volumeId, title: '待删除章节' }); const chapter = p.chapters.at(-1)
+    await api.saveChapter(id, { ...chapter, body: '彻底删除测试原文。' }, 0); await api.snapshot(id, chapter.id)
+    await api.mutateBook(id, { kind: 'scene', scene: { id: crypto.randomUUID(), chapterId: chapter.id, title: '待恢复场景', summary: '分类搜索测试', pov: '', place: '', time: '', conflict: '' } })
+    p = await api.openBook(id); const scene = p.book.scenes[0]
+    await api.mutateBook(id, { kind: 'trash-scene', id: scene.id }); await api.mutateBook(id, { kind: 'trash-chapter', chapterId: chapter.id })
+    const abandoned = await api.createBook({ title: '彻底删除作品样本', author: '', description: '', targetWords: 0 }); await api.trashBook(abandoned.book.id)
+    return { chapter, scene, abandoned }
+  }, bookId)
+  await page.reload(); await page.getByRole('button', { name: '打开作品 工作区验收', exact: true }).click(); await page.getByRole('button', { name: '作品回收站', exact: true }).click()
+  await page.getByRole('textbox', { name: '搜索回收站', exact: true }).fill('待恢复场景')
+  await expect(page.locator('.recycle-row')).toHaveCount(1)
+  await page.getByRole('checkbox', { name: '选择 待恢复场景', exact: true }).check(); await page.getByRole('button', { name: '恢复所选', exact: true }).click()
+  await expect(page.locator('.recycle-row')).toHaveCount(0)
+  await page.getByRole('textbox', { name: '搜索回收站', exact: true }).fill('')
+  await page.screenshot({ path: path.join(out, '04-分类回收站.png') })
+  pass('回收站分类、搜索、选择与批量恢复可用')
+  const chapterFile = path.join(project.folder, 'chapters', data.chapter.id + '.json'), history = path.join(project.folder, 'history', data.chapter.id)
+  const removeButton = page.getByRole('button', { name: '彻底删除 待删除章节', exact: true })
+  await setReplies([0]); await removeButton.click(); await expect(removeButton).toBeEnabled()
+  expect(await prompts()).toHaveLength(1); expect(fs.existsSync(chapterFile)).toBe(true)
+  await setReplies([1, 0]); await removeButton.click(); await expect(removeButton).toBeEnabled()
+  expect(await prompts()).toHaveLength(2); expect(fs.existsSync(chapterFile)).toBe(true); expect(fs.existsSync(history)).toBe(true)
+  pass('第一次或第二次确认取消，都不会删除章节原文件与快照')
+  await setReplies([1, 1]); await removeButton.click(); await expect(removeButton).toHaveCount(0)
+  const confirmed = await prompts(); expect(confirmed).toHaveLength(2); expect(confirmed[0].buttons).toEqual(['取消','继续确认']); expect(confirmed[1].buttons).toEqual(['保留内容','彻底删除']); expect(confirmed.every(p => p.defaultId === 0)).toBe(true); results.confirmations = confirmed
+  expect(fs.existsSync(chapterFile)).toBe(false); expect(fs.existsSync(history)).toBe(false)
+  expect((await page.evaluate(id => window.wenzhou.openBook(id), bookId)).book.scenes.some(s => s.chapterId === data.chapter.id)).toBe(false)
+  await setReplies([1,1]); await page.getByRole('button', { name: '彻底删除 彻底删除作品样本', exact: true }).click()
+  await expect(page.getByRole('button', { name: '彻底删除 彻底删除作品样本', exact: true })).toHaveCount(0)
+  expect(fs.existsSync(data.abandoned.folder)).toBe(false)
+  expect((await page.evaluate(() => window.wenzhou.boot())).library.some(b => b.id === data.abandoned.book.id)).toBe(false)
+  pass('两次确认后章节、快照及关联场景真正移除；作品目录及索引也可彻底删除')
+  await page.evaluate(async id => { const api = window.wenzhou, p = await api.openBook(id); for (const title of ['批量删除甲','批量删除乙']) { const scene = { id: crypto.randomUUID(), chapterId: p.chapters[0].id, title, summary: '', pov: '', place: '', time: '', conflict: '' }; await api.mutateBook(id, { kind: 'scene', scene }); await api.mutateBook(id, { kind: 'trash-scene', id: scene.id }) } }, bookId)
+  await page.reload(); await page.getByRole('button', { name: '打开作品 工作区验收', exact: true }).click(); await page.getByRole('button', { name: '作品回收站', exact: true }).click()
+  await page.getByRole('checkbox', { name: '选择当前列表全部内容', exact: true }).check()
+  await setReplies([1,1]); await page.getByRole('button', { name: '彻底删除所选', exact: true }).click()
+  await expect(page.locator('.recycle-row')).toHaveCount(0)
+  expect(await prompts()).toHaveLength(2); expect((await prompts())[0].message).toContain('2 项')
+  expect((await page.evaluate(id => window.wenzhou.openBook(id), bookId)).book.scenes).toHaveLength(0)
+  pass('全选后批量彻底删除仍需两次确认，多条资料同时移除')
+  await page.getByRole('button', { name: '返回作品', exact: true }).click()
+  await resize('调整章节目录宽度', 55)
+  await page.locator('[data-tab-id=ideas]').dragTo(page.locator('[data-tab-id=outline]'))
+  await page.getByRole('button', { name: '调整导航位置', exact: true }).click(); await page.getByRole('button', { name: '底部', exact: true }).click()
+  await page.getByRole('button', { name: '隐藏本章资料', exact: true }).click()
+  const prefs = (await page.evaluate(() => window.wenzhou.boot())).preferences
+  await app.close(); app = null; [app, page] = await start()
+  expect((await page.evaluate(() => window.wenzhou.boot())).preferences).toMatchObject({ fontFamily: prefs.fontFamily, navigationPosition: prefs.navigationPosition, navigationOrder: prefs.navigationOrder, leftPanelWidth: prefs.leftPanelWidth, rightPanelHidden: true })
+  await page.getByRole('button', { name: '打开作品 工作区验收', exact: true }).click()
+  await expect(page.locator('.wz-workspace-frame')).toHaveClass(/nav-bottom/)
+  await expect(page.getByRole('button', { name: '展开本章资料', exact: true })).toBeVisible()
+  await page.screenshot({ path: path.join(out, '05-底部导航与保存的布局.png') })
+  expect(results.errors).toEqual([])
+  pass('重新启动后字体与布局保留，零渲染脚本错误')
+  results.result = 'PASS'
+} catch (error) { results.result = 'FAIL'; results.error = String(error); if (app) { try { await (await app.firstWindow()).screenshot({ path: path.join(testRoot, 'failure.png') }) } catch {} }; throw error }
+finally { fs.writeFileSync(path.join(root, 'work', 'wenzhou-v3-latest.json'), JSON.stringify({ ...results, testRoot }, null, 2)); if (app) await app.close() }

@@ -1,0 +1,11 @@
+import{describe,it,expect}from'vitest'
+import fs from'node:fs'
+import os from'node:os'
+import path from'node:path'
+import{PDFDocument}from'pdf-lib'
+import{ComicStore}from'./comics'
+import{comicVolumes,type ComicPage}from'../../src/wenzhou/comic-model'
+describe('漫画系列分册',()=>{
+ it('PDF按文件、图片按子目录分册；不把普通图片页误分成每页一册',()=>{const page=(name:string,pdfPage?:number):ComicPage=>({id:name+(pdfPage||''),name,bytes:1,pdfPage});expect(comicVolumes([page('1.pdf',1),page('1.pdf',2),page('2.pdf',1)])).toEqual([{id:'1.pdf',title:'1',start:0,end:2},{id:'2.pdf',title:'2',start:2,end:3}]);expect(comicVolumes([page('1.jpg'),page('2.jpg')])).toHaveLength(1);expect(comicVolumes([page('卷一/1.jpg'),page('卷一/2.jpg'),page('卷二/1.jpg')]).map(v=>v.title)).toEqual(['卷一','卷二'])})
+ it('可从指定册起读，跨册后保留原册位置与书签，重启后仍可恢复',async()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'wz-series-')),source=path.join(root,'系列'),profile=path.join(root,'profile');fs.mkdirSync(source);try{for(const n of['1.pdf','2.pdf']){const doc=await PDFDocument.create();for(let i=0;i<4;i++)doc.addPage([600,800]);fs.writeFileSync(path.join(source,n),await doc.save())}const store=new ComicStore(profile,path.join(root,'managed')),events:number[]=[],p=await store.preview(source,e=>events.push(e.done)),v=comicVolumes(p.pages),input={token:p.token,title:'系列',copy:false,layout:'double' as const,rtl:false,coverAlone:true,order:p.pages.map(p=>p.id),coverPageId:p.pages[0].id,series:'系列',volume:''};expect([...new Set(events)]).toEqual([0,1,2]);await expect(store.commit({...input,startPageId:'missing'})).rejects.toThrow('起读页无效');const b=await store.commit({...input,startPageId:p.pages[v[1].start+2].id});store.update(b.id,{kind:'bookmark',pageId:b.reading.pageId,ratio:.3,note:'第二册'});store.update(b.id,{kind:'position',pageId:p.pages[1].id,ratio:.2});const next=new ComicStore(profile,path.join(root,'managed')).get(b.id);expect(next.reading.volumePositions?.['2.pdf']).toEqual({pageId:p.pages[6].id,ratio:0});expect(next.reading.volumePositions?.['1.pdf']).toEqual({pageId:p.pages[1].id,ratio:.2});expect(next.reading.bookmarks[0].pageId).toBe(p.pages[6].id);expect(next.pages.map(p=>p.id)).toEqual(p.pages.map(p=>p.id));expect(comicVolumes(next.pages)).toHaveLength(2)}finally{fs.rmSync(root,{recursive:true,force:true})}})
+})

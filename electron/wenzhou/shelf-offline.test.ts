@@ -1,0 +1,23 @@
+import {it,expect,afterEach} from 'vitest'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {LocalWritingStore} from './storage'
+import {visibleBookGroups} from '../../src/wenzhou/shelf-model'
+import {extractOffline} from '../../src/wenzhou/offline-recognition'
+const roots:string[]=[]
+afterEach(()=>{for(const r of roots.splice(0))if(path.dirname(r)===os.tmpdir()&&path.basename(r).startsWith('wz-shelf-'))fs.rmSync(r,{recursive:true,force:true})})
+function fixture(){const root=fs.mkdtempSync(path.join(os.tmpdir(),'wz-shelf-'));roots.push(root);const store=new LocalWritingStore(path.join(root,'profile'),path.join(root,'作品')),p=store.create({title:'分组与规则',author:'',description:'',targetWords:0});return{root,store,p}}
+it('分组改名不重写书稿，移除可恢复，备份携带最新分组名并可在新配置中恢复',()=>{
+ const {root,store,p}=fixture(),file=path.join(p.folder,'chapters',p.chapters[0].id+'.json'),hash=fs.readFileSync(file,'utf8');let groups=store.shelfCatalog({kind:'add',name:'待读'});const g=groups[0];store.mutate(p.book.id,{kind:'book-shelf',shelf:{groups:[{id:g.id,name:g.name}],tags:['悬疑','参考'],form:'中篇小说'}});const meta=fs.readFileSync(path.join(p.folder,'book.json'),'utf8');groups=store.shelfCatalog({kind:'rename',id:g.id,name:'正在读'});expect(fs.readFileSync(path.join(p.folder,'book.json'),'utf8')).toBe(meta);expect(visibleBookGroups(store.open(p.book.id).book.shelf,groups)[0].name).toBe('正在读');const backup=store.backup(p.book.id);expect(JSON.parse(fs.readFileSync(backup,'utf8')).book.shelf.groups[0].name).toBe('正在读');groups=store.shelfCatalog({kind:'remove',id:g.id});expect(visibleBookGroups(store.open(p.book.id).book.shelf,groups)).toEqual([]);store.shelfCatalog({kind:'restore',id:g.id});const second=new LocalWritingStore(path.join(root,'第二配置'),path.join(root,'新作品'));const restored=second.restoreBackup(backup);expect(second.shelfCatalog()[0].name).toBe('正在读');expect(restored.book.shelf?.tags).toEqual(['悬疑','参考']);expect(fs.readFileSync(file,'utf8')).toBe(hash)
+})
+it('无效分组、重复标签及同名分类不会写入作品',()=>{const{store,p}=fixture(),file=path.join(p.folder,'book.json'),before=fs.readFileSync(file,'utf8');store.shelfCatalog({kind:'add',name:'待读'});expect(()=>store.shelfCatalog({kind:'add',name:' 待读 '})).toThrow('同名');expect(()=>store.mutate(p.book.id,{kind:'book-shelf',shelf:{groups:[{id:crypto.randomUUID(),name:'伪造'}],tags:[],form:''}})).toThrow('已删除');expect(()=>store.mutate(p.book.id,{kind:'book-shelf',shelf:{groups:[],tags:['a','a'],form:''}})).toThrow('重复');expect(fs.readFileSync(file,'utf8')).toBe(before)})
+it('本地扫描提取显式人物、关系、地点与服饰，结果有原文且默认不写入',()=>{
+ const{store,p}=fixture(),c=p.chapters[0],body='林舟是阿青的朋友。林舟说：“我们来到海风镇。”\n阿青穿着蓝色外套。村里的人每逢初一都会祭海。';store.saveChapter(p.book.id,{...c,body},0);const raw=store.open(p.book.id),result=extractOffline(raw.chapters),file=path.join(p.folder,'chapters',c.id+'.json'),before=fs.readFileSync(file,'utf8');expect(result.candidates.some(c=>c.type==='person'&&c.name==='林舟')).toBe(true);expect(result.candidates.some(c=>c.type==='relationship')).toBe(true);expect(result.candidates.some(c=>c.category==='地点'&&c.name==='海风镇')).toBe(true);expect(result.candidates.some(c=>c.category==='服装')).toBe(true);expect(store.open(p.book.id).book.people).toEqual([]);for(const v of result.candidates)expect(body.slice(v.source.from,v.source.to)).toBe(v.quote);const saved=store.mutate(p.book.id,{kind:'offline-accept',sources:[{chapterId:c.id,body}],candidates:result.candidates});expect(saved.book.people).toHaveLength(2);expect(saved.book.relationships).toHaveLength(1);expect(saved.book.knowledge?.some(k=>k.category==='地点')).toBe(true);expect(saved.book.knowledge?.every(k=>k.tags.includes('离线规则·已采纳'))).toBe(true);expect(fs.readFileSync(file,'utf8')).toBe(before)
+})
+it('长文限制、陈旧快照和跨范围来源会拒绝，整批不留下半成品',()=>{
+ expect(()=>extractOffline([{id:crypto.randomUUID(),title:'长文',body:'文'.repeat(100001)}])).toThrow('十万');const{store,p}=fixture(),c=p.chapters[0],body='林舟是阿青的朋友。';store.saveChapter(p.book.id,{...c,body},0);const result=extractOffline(store.open(p.book.id).chapters),file=path.join(p.folder,'book.json'),before=fs.readFileSync(file,'utf8');expect(()=>store.mutate(p.book.id,{kind:'offline-accept',sources:[{chapterId:c.id,body:body+'改'}],candidates:result.candidates})).toThrow('正文已变化');expect(()=>store.mutate(p.book.id,{kind:'offline-accept',sources:[{chapterId:c.id,body}],candidates:result.candidates.map(v=>({...v,source:{...v.source,chapterId:crypto.randomUUID()}}))})).toThrow('范围');expect(fs.readFileSync(file,'utf8')).toBe(before)
+})
+it('常见否定、假设和传闻不会作为确定关系候选',()=>{
+ for(const body of ['林舟不是阿青的朋友。','如果林舟是阿青的朋友，他们会一起出发。','听说林舟是阿青的老师。'])expect(extractOffline([{id:crypto.randomUUID(),title:'规则边界',body}]).candidates.filter(c=>c.type==='relationship')).toEqual([])
+})

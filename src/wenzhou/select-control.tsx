@@ -1,0 +1,8 @@
+import * as Select from '@radix-ui/react-select'
+import {useRef,useState} from 'react'
+import {Check,ChevronDown,ChevronUp} from 'lucide-react'
+export function SelectControl({value,onChange,label,options,disabled=false}:{disabled?:boolean;value:string;onChange:(v:string)=>void;label:string;options:{value:string;label:string}[]}){
+ const ref=useRef<HTMLButtonElement>(null),[open,setOpen]=useState(false)
+ let emptyKey='__wenzhou_empty__';while(options.some(o=>o.value===emptyKey))emptyKey+='_' ;const hasEmpty=options.some(o=>o.value===''),key=(v:string)=>hasEmpty&&v===''?emptyKey:v
+ return <Select.Root disabled={disabled} value={key(value)} onValueChange={v=>onChange(hasEmpty&&v===emptyKey?'':v)} open={open} onOpenChange={setOpen}><Select.Trigger ref={ref} aria-label={label} className="wz-select-trigger"><Select.Value/><Select.Icon><ChevronDown size={15}/></Select.Icon></Select.Trigger><Select.Portal container={ref.current?.closest('dialog')||document.querySelector('.wz-app')||document.body}><Select.Content className="wz-select-menu" position="popper" sideOffset={5} collisionPadding={12} onEscapeKeyDown={e=>e.stopPropagation()}><Select.ScrollUpButton className="wz-select-scroll"><ChevronUp size={14}/></Select.ScrollUpButton><Select.Viewport>{options.map(item=><Select.Item key={item.value} value={key(item.value)} className="wz-select-item"><Select.ItemText>{item.label}</Select.ItemText><Select.ItemIndicator><Check size={14}/></Select.ItemIndicator></Select.Item>)}</Select.Viewport><Select.ScrollDownButton className="wz-select-scroll"><ChevronDown size={14}/></Select.ScrollDownButton></Select.Content></Select.Portal></Select.Root>
+}

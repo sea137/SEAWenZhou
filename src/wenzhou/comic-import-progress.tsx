@@ -1,0 +1,7 @@
+import{useEffect,useState}from'react'
+export function ComicImportProgress({progress}:{progress:{done:number;total:number;name:string}|null}){
+ const[start]=useState(()=>Date.now()),[seconds,setSeconds]=useState(0)
+ useEffect(()=>{const timer=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer)},[start])
+ const known=Boolean(progress?.total),done=progress?.done||0,total=progress?.total||0,percent=known?Math.min(100,Math.round(done/total*100)):undefined,time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+ return <section className="comic-import-progress" role="status" aria-live="polite"><div className="comic-progress-heading"><div><span className="comic-progress-dot"/><strong>{known&&done===total?'正在整理阅读预览':'正在识别漫画'}</strong></div><span className="comic-progress-percent">{known?percent+'%':'准备中'}</span></div><div className={'comic-progress-track '+(!known?'indeterminate':'')} role="progressbar" aria-label="漫画导入进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={known?`已识别 ${done} / ${total} 册`:'正在读取目录'}><div style={{width:known?percent+'%':undefined}}/></div><div className="comic-progress-meta"><span>{known?`已识别 ${done} / ${total} 册`:'正在读取目录与文件信息'}</span><span>已用时 {time}</span></div><p title={progress?.name}>{progress?.name?'当前：'+progress.name:'正在准备本地阅读资料…'}</p><small>仅识别目录和页数，不会生成全书缩略图。大文件可能需要多一些时间。</small></section>
+}

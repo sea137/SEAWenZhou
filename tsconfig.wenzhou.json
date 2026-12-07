@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "noUnusedLocals": true, "noUnusedParameters": true },
+  "include": ["src/wenzhou", "electron/wenzhou"],
+  "exclude": ["src/wenzhou/**/*.test.ts", "electron/wenzhou/**/*.test.ts"],
+  "references": []
+}

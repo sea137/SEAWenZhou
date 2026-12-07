@@ -1,3 +1,6 @@
+import {inferChapterRole,type ChapterRole} from '../../src/wenzhou/chapter-titles'
+import {epubReading} from './epub-reading'
+import type {EpubReading} from '../../src/wenzhou/epub-reading-model'
 import path from 'node:path'
 import type { Readable } from 'node:stream'
 import * as yauzl from 'yauzl'
@@ -19,6 +22,8 @@ export class EpubExtractionError extends Error {
 }
 
 export interface EpubChapter {
+  reading?:EpubReading
+  role?:ChapterRole
   title: string
   content: string
 }
@@ -233,12 +238,12 @@ function indexEntries(zip: yauzl.ZipFile, limits: EpubExtractionLimits): Promise
   })
 }
 
-async function readEntry(
+async function readEntryBytes(
   zip: yauzl.ZipFile,
   entry: yauzl.Entry,
   limits: EpubExtractionLimits,
   consumed: { bytes: number },
-): Promise<string> {
+): Promise<Buffer> {
   if (entry.uncompressedSize > limits.maxEntryBytes
     || entry.uncompressedSize > limits.maxExtractedBytes - consumed.bytes) {
     throw new EpubExtractionError('EPUB_EXPANSION_LIMIT')
@@ -261,8 +266,11 @@ async function readEntry(
     chunks.push(bytes)
   }
   consumed.bytes += entryBytes
+  return Buffer.concat(chunks)
+}
+async function readEntry(zip:yauzl.ZipFile,entry:yauzl.Entry,limits:EpubExtractionLimits,consumed:{bytes:number}):Promise<string>{
   try {
-    const content = Buffer.concat(chunks)
+    const content = await readEntryBytes(zip,entry,limits,consumed)
     if (content.length >= 2 && content[0] === 0xff && content[1] === 0xfe) {
       return new TextDecoder('utf-16le', { fatal: true }).decode(content)
     }
@@ -283,7 +291,7 @@ async function readEntry(
   }
 }
 
-/** Extracts only the textual EPUB reading order; images, CSS and reader layout are intentionally ignored. */
+/** Text reading order with optional safe, reading-only image and footnote additions. */
 export async function extractEpubChapters(
   archive: Buffer,
   overrides: Partial<EpubExtractionLimits> = {},
@@ -325,7 +333,18 @@ export async function extractEpubChapters(
       assertSupportedEncryption(encryptionXml, manifestByArchivePath, entries)
     }
 
+    const bookTitle=htmlToText(/<dc:title\b[^>]*>([\s\S]*?)<\/dc:title>/i.exec(opf)?.[1]||'')
+    const tocTitles=new Map<string,string>()
+    for(const item of manifest.values())if(item.mediaType==='application/x-dtbncx+xml'||item.properties.split(/\s+/).includes('nav')){
+      const tocPath=resolveManifestArchivePath(packageDirectory,item.href),entry=entries.get(tocPath);if(!entry)continue
+      const xml=await readEntry(zip,entry,limits,consumed),dir=path.posix.dirname(tocPath)
+      if(item.mediaType==='application/x-dtbncx+xml')for(const m of xml.matchAll(/<navLabel\b[^>]*>([\s\S]*?)<\/navLabel>\s*<content\b([^>]*)>/gi)){const href=attributes(m[2]).src;if(href){const key=resolveManifestArchivePath(dir,href);if(!tocTitles.has(key))tocTitles.set(key,htmlToText(m[1]))}}
+      else for(const nav of xml.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/gi))if((attributes(nav[1])['epub:type']||'').split(/\s+/).includes('toc')||attributes(nav[1]).role==='doc-toc')for(const m of nav[2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)){const href=attributes(m[1]).href;if(href&&!href.startsWith('#')&&!/^[a-z]+:/i.test(href)){const key=resolveManifestArchivePath(dir,href);if(!tocTitles.has(key))tocTitles.set(key,htmlToText(m[2]))}}
+    }
     const chapters: EpubChapter[] = []
+    const textCache=new Map<string,string>(),imageCache=new Map<string,string|null>();let imageBytes=0,attachmentBytes=0
+    const readText=async(p:string)=>{const e=entries.get(p),type=manifestByArchivePath.get(p)?.mediaType;if(!e||!['application/xhtml+xml','text/html'].includes(type||''))return null;if(!textCache.has(p))textCache.set(p,await readEntry(zip,e,limits,consumed));return textCache.get(p)!}
+    const readImage=async(p:string)=>{if(imageCache.has(p)){const value=imageCache.get(p)!;if(value&&attachmentBytes+value.length>32_000_000)return null;attachmentBytes+=value?.length||0;return value;}const e=entries.get(p),type=manifestByArchivePath.get(p)?.mediaType.toLowerCase();if(!e||!type||!['image/png','image/jpeg','image/gif','image/webp'].includes(type)||e.uncompressedSize>4*1024*1024||imageBytes+e.uncompressedSize>16*1024*1024)return null;const bytes=await readEntryBytes(zip,e,limits,consumed);imageBytes+=bytes.length;const data='data:'+type+';base64,'+bytes.toString('base64');if(attachmentBytes+data.length>32_000_000)return null;attachmentBytes+=data.length;imageCache.set(p,data);return data}
     for (const itemref of allTagAttributes(opf, 'itemref')) {
       if (itemref.linear?.toLowerCase() === 'no') continue
       const item = itemref.idref ? manifest.get(itemref.idref) : undefined
@@ -335,13 +354,15 @@ export async function extractEpubChapters(
       const documentPath = resolveManifestArchivePath(packageDirectory, item.href)
       const documentEntry = entries.get(documentPath)
       if (!documentEntry) invalidArchive()
-      const document = await readEntry(zip, documentEntry, limits, consumed)
+      const document = await readText(documentPath) ?? await readEntry(zip, documentEntry, limits, consumed)
       const body = htmlToText(extractBody(document))
-      if (!body) continue
-      chapters.push({
-        title: extractDocumentTitle(document, path.posix.basename(documentPath, path.posix.extname(documentPath))),
-        content: body,
-      })
+      const reading=await epubReading(document,documentPath,body,htmlToText,attributes,readText,readImage)
+      if (!body&&!reading?.images.length) continue
+      const title=tocTitles.get(documentPath)||extractDocumentTitle(document, path.posix.basename(documentPath, path.posix.extname(documentPath)))
+      const semantics=/(?:epub:type|role)\s*=\s*["']([^"']*)/gi;let semanticRole:ChapterRole|undefined
+      for(const m of document.matchAll(semantics)){if(/frontmatter|titlepage|preface|foreword|doc-preface/.test(m[1])){semanticRole='frontmatter';break}if(/backmatter|afterword|appendix|doc-afterword/.test(m[1]))semanticRole='backmatter'}
+      const role=semanticRole||inferChapterRole(title,bookTitle,body)
+      chapters.push({title,content:body,...(role==='body'?{}:{role}),...(reading?{reading}:{})})
     }
     if (chapters.length === 0) invalidArchive()
     return chapters

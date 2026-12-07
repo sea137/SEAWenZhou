@@ -1,0 +1,174 @@
+/* Workbench spacing: keep controls close and give the document/canvas the remaining room. */
+.wz-topbar{min-height:50px;padding:7px 18px;gap:14px}
+.wz-topbar .wz-brand svg{width:26px;height:28px}
+.wz-topbar .wz-brand b{font-size:19px}
+.book-heading strong{font-size:18px}
+.book-heading span{white-space:nowrap;flex-shrink:0;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.global-search-trigger{padding:7px 10px}
+.wz-book-tabs{height:36px}
+.navigation-items>button{font-size:12px;padding:6px 10px}
+.materials-tabs{height:34px;min-height:34px}
+.materials-tabs button{padding:7px 13px}
+.panel-header{height:28px;padding-left:12px}
+.wz-app .page-heading{gap:14px;margin:0 0 16px;align-items:center}
+.wz-app .page-heading h1{font-size:22px;line-height:1.4;margin:0}
+.wz-app .page-heading p{font-size:11px;line-height:1.6;margin:4px 0 0}
+.page-heading>div:first-child{min-width:0}
+.page-heading .eyebrow{display:none}
+.wz-outline .page-heading .eyebrow{display:block;font-size:10px;margin-bottom:2px}
+.toolbar{gap:7px;flex-wrap:wrap}
+.toolbar .wz-button{min-height:32px;padding:7px 10px;font-size:12px}
+.wz-shelf{padding:22px 26px}
+.wz-shelf .page-heading{flex-direction:row;align-items:center;flex-wrap:wrap}
+.wz-shelf .page-heading>.toolbar{margin-left:auto}
+.wz-continue{padding:12px 16px;gap:18px;margin-bottom:18px}
+.wz-continue .wz-cover.small{width:48px;height:72px}
+.wz-continue h2{font-size:20px;margin:4px 0 6px}
+.wz-continue .eyebrow{font-size:10px}
+.wz-continue p{font-size:11px}
+.wz-library-nav{padding:16px 12px}
+.wz-library-nav button{padding:12px;gap:11px;font-size:13px}
+.tree-book{padding:14px;gap:12px}
+.tree-book .wz-cover.small{width:52px;height:78px}
+.tree-book h3{font-size:16px;margin-bottom:8px}
+.tree-book>div:last-child>span{display:none}
+.tree-book .wz-button{min-height:28px;padding:5px 8px}
+.tree-bottom{padding:13px 14px}
+.writing-toolbar{padding:7px 14px;gap:12px}
+.manuscript{padding-top:30px}
+.chapter-title-line{margin-bottom:26px}
+.wz-reference{padding:16px}
+.wz-reference h2{font-size:18px;margin-bottom:12px}
+.wz-reference h3{margin:17px 0 9px}
+.subtabs{margin-bottom:14px}
+.materials-tabs{margin-bottom:0}
+.wz-outline{padding:20px 22px}
+.scene-grid{gap:14px}
+.scene-card{padding:16px;min-height:185px}
+.scene-card h2{font-size:20px;margin:12px 0 9px}
+.scene-card footer{padding-top:12px}
+.person-document{padding:20px 24px}
+.person-document>h2{font-size:18px;margin:23px 0 12px}
+.person-fields>div{padding:12px 0}
+.material-note{padding:14px;margin-bottom:20px}
+.people-list{padding:15px 13px}
+.people-list>h2{font-size:18px;margin-bottom:14px}
+.people-list>input,.people-list>.wz-button{margin-bottom:11px}
+.history-content{padding:20px 22px}
+.history-list{padding:15px 14px}
+.history-list>h2{font-size:18px;margin:17px 0 12px}
+.export-page{padding:18px 22px}
+.export-preview pre{padding:24px}
+.settings-content{padding:18px 22px}
+.settings-nav{padding:16px 12px;gap:4px}
+.settings-nav>h1{font-size:24px;margin:18px 10px 14px}
+.settings-nav>button:not(.wz-button){padding:12px;font-size:12px}
+.appearance-heading{top:-18px;padding:9px 0}
+.appearance-heading h1{font-size:23px}
+.appearance-layout{gap:24px}
+.settings-section-title{margin:24px 0 13px}
+.settings-section-title h2,.appearance-layout>section>h2{font-size:18px}
+.theme-options{gap:9px}
+.theme-option{padding:6px 6px 9px}
+.theme-mini{min-height:48px;padding:10px;border-left-width:12px}
+.theme-option small{margin-top:3px}
+.settings-text>h1{font-size:24px;margin-bottom:20px}
+.settings-text>h2{font-size:18px;margin-top:26px}
+.ai-connection-layout{gap:20px}
+.ai-connection-form{padding:18px}
+.ai-connection-form .wz-field{margin-bottom:14px}
+.ai-connection-form h2{font-size:18px}
+.ai-model-row .wz-button{margin-bottom:14px}
+.recycle-heading{padding:18px 22px;gap:14px}
+.recycle-heading h1{font-size:23px;margin-bottom:4px}
+.recycle-categories{padding:15px 10px}
+.recycle-categories button{padding:11px 10px}
+.recycle-toolbar{padding:14px 0}
+.recycle-list{padding:0 22px}
+.recycle-row{padding:15px 10px}
+.wz-empty{padding:32px 18px;min-height:190px}
+.wz-empty .empty-mark{width:48px;height:48px;font-size:25px}
+.wz-empty h2{font-size:20px;margin:16px 0 7px}
+.wz-empty p{font-size:12px;line-height:1.8}
+.wz-modal{padding:20px 24px 0}
+.wz-modal>header{top:-20px;padding:12px 0;margin-top:-8px;margin-bottom:16px}
+.wz-modal>header h2{font-size:22px}
+.form-stack{gap:14px}
+.reference-form-section{margin:18px 0}
+.modal-actions{margin-top:18px;padding:14px 0;gap:9px}
+/* Materials: title, viewing mode, status and file actions share one wrapping strip. */
+.material-heading{padding:8px 16px;gap:10px;flex-wrap:wrap;min-height:50px}
+.material-heading>div:first-child{min-width:0;flex-shrink:0}
+.material-heading .eyebrow,.material-heading>div:first-child>p{display:none}
+.material-heading h1{font-size:19px;line-height:1.4;margin:0}
+.material-heading>.material-toolbar{padding:0;border:0;background:transparent;gap:8px;flex:1;min-width:0}
+.material-toolbar .segmented button{padding:5px 9px;font-size:11px}
+.material-toolbar>.wz-button{padding:5px 8px;min-height:28px}
+.material-toolbar>.muted{font-size:10px;white-space:nowrap;margin-left:0}
+.material-heading>.toolbar{margin-left:auto;gap:6px}
+.material-heading .toolbar .wz-button{font-size:11px;padding:6px 8px;min-height:30px}
+.material-editor>header{padding:6px 16px;font-size:10px;line-height:1.5}
+.material-editor .notes-document{padding:18px 20px}
+.material-toc{padding:14px 8px;width:190px}
+.markdown-document{padding:24px 28px 60px}
+/* Relationships: move search/view/zoom into the heading instead of stacking a second toolbar. */
+.graph-heading{padding:8px 16px;gap:12px;min-height:50px;flex-wrap:wrap}
+.graph-heading>div:first-child{flex-shrink:0}
+.graph-heading .eyebrow,.graph-heading p{display:none}
+.graph-heading h1{font-size:19px;line-height:1.4;margin:0}
+.graph-heading>.graph-explore-toolbar{flex:1;min-width:310px;padding:0;border:0;background:transparent;gap:8px;justify-content:flex-start}
+.graph-explore-toolbar>input{font-size:11px;padding:7px 10px;min-width:125px;width:165px;max-width:260px}
+.graph-explore-toolbar>div:last-child{margin-left:auto;gap:4px}
+.graph-mode-switch{padding:2px}
+.graph-mode-switch button{font-size:11px;padding:6px 9px}
+.graph-heading>.toolbar{margin-left:auto;flex-shrink:0;gap:6px}
+.graph-heading .toolbar .wz-button{font-size:11px;min-height:30px;padding:6px 8px}
+.graph-optionsbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:6px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+.graph-optionsbar>.graph-focus-controls{padding:0;border:0;gap:10px;background:transparent}
+.graph-focus-controls>span{display:none}
+.graph-focus-controls label{gap:6px;font-size:10px}
+.graph-focus-controls select{padding:5px 7px;font-size:11px;width:140px}
+.graph-optionsbar>.graph-kind-filters{padding:0;border:0;gap:5px;flex:1;min-width:0;background:transparent}
+.graph-kind-filters button{font-size:10px;padding:5px 8px}
+.graph-kind-filters>span{font-size:10px}
+.graph-hint{padding:7px 14px;font-size:9px;line-height:1.5}
+.graph-inspector{padding:16px}
+.graph-inspector h2{font-size:18px;margin:0 0 12px}
+.graph-inspector h3{font-size:13px;margin:17px 0 10px}
+.graph-inspector .graph-legend{display:inline-flex;width:48%;gap:6px;margin:8px 0;font-size:10px}
+.graph-inspector .graph-legend i{width:18px}
+@media(max-width:1100px){
+  .wz-shelf{padding:18px 20px}
+  .material-heading>div:first-child{margin-right:auto}
+  .material-heading>.material-toolbar{order:3;flex-basis:100%}
+  .graph-heading>.graph-explore-toolbar{order:3;flex-basis:100%}
+  .graph-heading>.toolbar{margin-left:auto}
+  .graph-kind-filters>span{width:auto}
+  .graph-focus-controls label{flex-wrap:nowrap}
+  .graph-optionsbar{gap:7px 12px;padding:6px 12px}
+  .wz-continue p span{margin-left:0;display:block;margin-top:4px}
+}
+@media(max-width:760px){
+  .wz-topbar{gap:9px;padding:6px 12px}
+  .wz-topbar .wz-brand b{display:none}
+  .wz-shelf,.settings-content,.wz-outline,.history-content,.export-page,.person-document{padding:16px}
+  .wz-shelf .page-heading>.toolbar{margin-left:0;justify-content:flex-start;width:100%}
+  .wz-shelf .page-heading>.toolbar .search{min-width:130px;flex:1}
+  .wz-continue{gap:12px;padding:12px}
+  .wz-continue .wz-cover.small{width:40px;height:60px}
+  .wz-continue h2{font-size:18px}
+  .wz-continue>.wz-button{padding:7px 9px;font-size:11px}
+  .appearance-heading{top:-16px}
+  .material-heading,.graph-heading{padding:8px 12px}
+  .material-heading h1,.graph-heading h1{font-size:18px}
+  .graph-heading>.graph-explore-toolbar{min-width:0}
+  .graph-explore-toolbar>input{flex-basis:100%;max-width:none}
+  .material-toolbar>.muted{margin-left:auto}
+  .graph-heading>.toolbar{flex-wrap:wrap}
+  .graph-focus-controls select{width:125px}
+  .graph-optionsbar{gap:8px}
+  .graph-optionsbar>.graph-kind-filters{flex-basis:100%}
+  .graph-kind-filters>span{margin-left:0}
+  .wz-modal{padding:18px 20px 0}
+  .wz-modal>header{top:-18px}
+}

@@ -1,0 +1,30 @@
+import {useEffect,useState} from 'react'
+import {defaultShortcuts,findShortcut,shortcutDefinitions,shortcutActions,shortcutFromEvent,shortcutLabel,validateShortcuts,type ShortcutAction} from './shortcuts-model'
+import type {Workspace} from './workspace'
+import {Button} from './ui'
+export const commandEvent='wenzhou-command'
+export function useShortcutCommand(actions:ShortcutAction[],run:(action:ShortcutAction)=>void|boolean){useEffect(()=>{const handler=(e:Event)=>{const action=(e as CustomEvent<ShortcutAction>).detail;if(actions.includes(action)&&run(action)===true)e.preventDefault()};window.addEventListener(commandEvent,handler);return()=>window.removeEventListener(commandEvent,handler)},[actions.join(','),run])}
+export function useAppShortcuts(w:Workspace,onSearch:()=>void){
+ useEffect(()=>{const handler=(event:KeyboardEvent)=>{
+  if(event.defaultPrevented||event.isComposing||(event.target as HTMLElement).closest('[data-shortcut-recorder]'))return
+  if(document.querySelector('dialog[open],.wz-select-menu'))return
+  const bindings=w.boot?.preferences.shortcuts;if(!bindings)return
+  const target=event.target as HTMLElement,inComic=w.page==='comics'&&Boolean(document.querySelector('.comic-reader')),interactive=Boolean(target.closest(inComic?'input,textarea,select,summary,[contenteditable],[role=combobox],[role=menu]':'input,textarea,select,button,summary,[contenteditable],[role=button],[role=separator],a')),inChapter=Boolean(w.project&&target.closest('.chapter-row')&&['write','outline','ideas'].includes(w.page)),scopes=['global',...(inChapter?['chapter']:[]),...(inComic&&!interactive?['comic']:[]),...(['read','comics'].includes(w.page)&&!interactive&&!window.getSelection()?.toString()?['reader']:[]),...(w.page==='write'&&!inChapter?['editor']:[])]
+  const action=findShortcut(bindings,shortcutFromEvent(event),scopes);if(!action)return
+  if(shortcutDefinitions[action].scope==='editor'&&action.startsWith('editor'))return
+  if(action==='focus'&&w.page==='comics'&&!document.querySelector('.comic-reader'))return
+  if(action==='focus'&&(w.page!=='comics'&&(!w.project||!['write','read'].includes(w.page))))return
+  event.preventDefault();event.stopPropagation()
+  if(action==='search'||action==='searchAll')onSearch()
+  else if(action==='save'){const command=new CustomEvent(commandEvent,{detail:action,cancelable:true});if(window.dispatchEvent(command))void w.flush().then(ok=>{if(ok)w.notice('正文已保存。')})}
+  else if(action==='focus')w.setFocus(!w.focus)
+  else if(action==='zoomIn'||action==='zoomOut'||action==='zoomReset')w.updatePreferences({uiZoom:action==='zoomReset'?1:Math.max(.75,Math.min(1.75,Math.round((w.boot!.preferences.uiZoom+(action==='zoomIn'?.1:-.1))*100)/100))})
+  else window.dispatchEvent(new CustomEvent(commandEvent,{detail:action}))
+ };window.addEventListener('keydown',handler,true);return()=>window.removeEventListener('keydown',handler,true)},[w.boot?.preferences.shortcuts,w.boot?.preferences.uiZoom,w.page,w.focus,w.project,onSearch])
+}
+export function ShortcutSettings({w}:{w:Workspace}){
+ const bindings=w.boot!.preferences.shortcuts,[query,setQuery]=useState(''),[editing,setEditing]=useState<ShortcutAction|null>(null),[draft,setDraft]=useState(''),[error,setError]=useState('')
+ const dirty=Boolean(editing&&draft!==bindings[editing]);useEffect(()=>{w.formDirty.current=dirty;return()=>{w.formDirty.current=false}},[dirty])
+ const save=(id:ShortcutAction,key:string)=>{try{const next=validateShortcuts({...bindings,[id]:key});w.updatePreferences({shortcuts:next});setEditing(null);setError('')}catch(e){setError((e as Error).message)}}
+ return <section className="shortcut-settings"><header><div><h1>快捷键</h1><p className="muted">点击“更改”，按下组合键，再保存。按钮悬停提示和操作指南会同步更新。</p></div><Button onClick={()=>{w.updatePreferences({shortcuts:{...defaultShortcuts}});setEditing(null);setError('')}}>恢复全部默认快捷键</Button></header><input className="search" aria-label="查找快捷键" placeholder="搜索功能或按键…" value={query} onChange={e=>setQuery(e.target.value)}/>{(['global','editor','chapter','reader','comic'] as const).filter(scope=>shortcutActions.some(id=>shortcutDefinitions[id].scope===scope&&(shortcutDefinitions[id].label+shortcutLabel(bindings[id])).toLowerCase().includes(query.toLowerCase()))).map(scope=><section key={scope}><h2>{{global:'通用操作',editor:'正文编辑',chapter:'章节目录',reader:'阅读与漫画翻页',comic:'漫画视图操作'}[scope]}</h2>{shortcutActions.filter(id=>shortcutDefinitions[id].scope===scope&&(shortcutDefinitions[id].label+shortcutLabel(bindings[id])).toLowerCase().includes(query.toLowerCase())).map(id=><div className="shortcut-config-row" key={id}><span>{shortcutDefinitions[id].label}</span>{editing===id?<><button className="shortcut-recorder" data-shortcut-recorder="true" autoFocus aria-label={'录制快捷键 '+shortcutDefinitions[id].label} onKeyDown={e=>{e.preventDefault();e.stopPropagation();if(e.key==='Escape'){setEditing(null);setError('');return}const chord=shortcutFromEvent(e.nativeEvent);if(chord){setDraft(chord);try{validateShortcuts({...bindings,[id]:chord});setError('')}catch(error){setError((error as Error).message)}}}}>{draft?shortcutLabel(draft):'请按下按键…'}</button><Button disabled={Boolean(error)||!draft} onClick={()=>save(id,draft)}>保存按键</Button><Button onClick={()=>{setEditing(null);setError('')}}>取消</Button></>:<><kbd>{shortcutLabel(bindings[id])}</kbd><Button aria-label={'更改 '+shortcutDefinitions[id].label} onClick={()=>{setEditing(id);setDraft(bindings[id]);setError('')}}>更改</Button><Button disabled={!bindings[id]} aria-label={'禁用 '+shortcutDefinitions[id].label} onClick={()=>save(id,'')}>禁用</Button><Button disabled={bindings[id]===defaultShortcuts[id]} aria-label={'恢复默认 '+shortcutDefinitions[id].label} onClick={()=>save(id,defaultShortcuts[id])}>重置</Button></>}{editing===id&&error&&<small className="shortcut-row-error" role="alert">{error}</small>}</div>)}</section>)}{error&&!editing&&<p className="shortcut-error" role="alert">{error}</p>}<p className="muted">Esc始终保留用于关闭面板或退出沉浸；不会被改掉。阅读按键只在阅读正文中生效，正文编辑的切章按键保持关闭。按键仅在文舟窗口内生效，不注册系统全局热键。</p></section>
+}
