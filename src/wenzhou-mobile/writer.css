@@ -1,0 +1,99 @@
+.library-actions { display: flex; gap: 7px; align-items: center; }
+.library-actions .primary, .library-actions .secondary { padding-inline: 11px; }
+.library-filters button { padding-inline: 9px; }
+.new-manuscript { display: grid; gap: 15px; }
+.new-manuscript label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.new-manuscript .primary { justify-self: end; }
+.mobile-writer { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.writer-top {
+  display: flex; align-items: center; gap: 5px; min-height: 60px; padding: env(safe-area-inset-top) 9px 0;
+  background: var(--panel); border-bottom: 1px solid var(--line); flex: none;
+}
+.writer-top > div { flex: 1; min-width: 0; }
+.writer-top strong, .writer-top small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.writer-top strong { font-size: 17px; }
+.writer-top small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+.writer-top button { display: grid; place-items: center; flex: 0 0 44px; padding: 0; color: var(--accent); }
+.writer-paper {
+  display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 740px; align-self: center;
+  padding: 18px clamp(17px, 5vw, 52px) 4px;
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+}
+.writer-paper input, .writer-paper textarea { color: var(--ink); background: transparent; border: 0; border-radius: 0; width: 100%; }
+.writer-paper input::placeholder, .writer-paper textarea::placeholder { color: var(--muted); }
+.writer-paper input:focus-visible, .writer-paper textarea:focus-visible { outline-offset: -1px; }
+.writer-chapter-title { font-size: clamp(23px, 6vw, 32px); font-weight: 700; min-height: 48px; padding: 1px 0 9px; }
+.writer-body {
+  min-height: 24px; flex: 1; resize: none; font-size: 19px; line-height: 1.9; padding: 7px 3px 24px 0;
+  caret-color: var(--accent); scrollbar-color: var(--line) transparent; overscroll-behavior-y: contain;
+}
+.writer-status {
+  display: flex; align-items: center; justify-content: space-between; gap: 7px; flex: none;
+  background: var(--panel); border-top: 1px solid var(--line); padding: 1px 11px calc(1px + env(safe-area-inset-bottom));
+  color: var(--muted); font-size: 12px;
+}
+.writer-status > span:nth-child(2) { display: flex; gap: 4px; align-items: center; }
+.writer-status [data-state="saved"] { color: var(--accent); }
+.writer-status [data-state="error"] { color: var(--ink); font-weight: 700; }
+.writer-status button { display: flex; align-items: center; gap: 6px; color: var(--accent); padding: 0 6px; }
+.writer-loading, .writer-export-help { color: var(--muted); line-height: 1.65; }
+.writer-loading { padding: 18px; }
+.writer-warning { display: flex; align-items: start; gap: 7px; background: var(--tint); padding: 11px 15px; border-bottom: 1px solid var(--line); }
+.writer-warning > svg { flex: none; margin-top: 3px; }
+.writer-warning strong { font-size: 14px; }
+.writer-warning p { margin: 4px 0 6px; font-size: 12px; line-height: 1.5; }
+.writer-warning button { margin: 0 5px 4px 0; }
+.writer-toc { max-height: 60dvh; overflow: auto; }
+@media (max-width: 365px) {
+  .library-actions .primary, .library-actions .secondary { padding-inline: 8px; }
+  .library-filters button { padding-inline: 7px; }
+}
+
+.writer-footer-actions { display: flex; align-items: center; gap: 1px; }
+.writer-footer-actions button { justify-content: center; min-width: 42px; }
+.writer-footer-actions button:last-child { min-width: 58px; }
+.catalog-toolbar, .catalog-form, .catalog-move { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.catalog-toolbar .primary, .catalog-toolbar .secondary { padding-inline: 10px; }
+.catalog-field { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.catalog-field select, .catalog-move select { min-width: 0; min-height: 42px; padding: 8px 9px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.catalog-field select, .catalog-move select, .catalog-form input { flex: 1 1 132px; min-width: 0; }
+.catalog-volume + .catalog-volume { margin-top: 10px; }
+.catalog-volume header { position: static; padding: 3px 7px; justify-content: flex-start; gap: 8px; min-height: 37px; color: var(--accent); background: var(--tint); border-radius: 7px; }
+.catalog-volume header strong { overflow-wrap: anywhere; }
+.catalog-volume header button { margin-left: auto; min-height: 38px; width: auto; padding: 0 8px; font-size: 12px; }
+.catalog-volume .sheet-empty { padding: 8px 6px; font-size: 13px; }
+.catalog-chapter-row, .catalog-trash-row { display: flex; align-items: center; gap: 5px; }
+.catalog-chapter-row > button:first-child { flex: 1; }
+.catalog-chapter-row .catalog-row-action { width: 44px; flex: none; justify-content: center; }
+.catalog-chapter-actions { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.catalog-chapter-actions button, .catalog-trash-row button { width: auto; min-height: 39px; justify-content: center; border: 1px solid var(--line); padding: 0 9px; }
+.catalog-move { width: 100%; }
+.catalog-trash-row { justify-content: space-between; padding: 6px 1px; border-bottom: 1px solid var(--line); }
+.catalog-trash-row span { min-width: 0; overflow-wrap: anywhere; }
+.writer-search-input { display: flex; align-items: center; gap: 8px; color: var(--accent); }
+.writer-search-input > svg { flex: none; }
+.writer-search-results button > span { display: grid; gap: 5px; min-width: 0; }
+.writer-search-results button > span > span { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.writer-history-list { max-height: 27dvh; overflow: auto; }
+.writer-history-list button span { display: inline-flex; align-items: center; gap: 7px; }
+.writer-version-preview { padding: 11px; max-height: 30dvh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.writer-version-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.75; margin: 8px 0 0; }
+
+@media (max-width: 430px) {
+  .catalog-entry-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog-entry-tools > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+.writer-top { min-height: 49px; }
+.writer-top strong { font-size: 15px; }
+.writer-top small { margin-top: 1px; }
+.writer-top button:has(span) { display: flex; flex-basis: auto; padding-inline: 8px; gap: 5px; align-items: center; font-size: 12px; }
+.writer-paper { padding: 15px var(--text-inset, 18px) 4px; max-width: 680px; font-family: var(--text-font, sans-serif); }
+.writer-chapter-title { min-height: 41px; padding-bottom: 7px; font-size: clamp(21px, 5.6vw, 27px); }
+.writer-body { font-size: var(--text-size, 18px); line-height: var(--text-line, 1.67); padding-top: 4px; line-break: strict; }
+.writer-status { justify-content: flex-start; gap: 5px; }
+.writer-status .writer-save { margin-left: 2px; gap: 3px; white-space: nowrap; }
+.writer-footer-actions { margin-left: auto; }
+.writer-footer-actions button, .writer-footer-actions button:last-child { min-width: 42px; }
+.writer-tool-list button { justify-content: flex-start; }
+.writer-tool-list button svg { color: var(--accent); }
