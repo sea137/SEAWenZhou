@@ -1,9 +1,9 @@
 <resources>
     <style name="WenzhouTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#f7f5ed</item>
-        <item name="android:colorAccent">#285d58</item>
-        <item name="android:statusBarColor">#fffdf7</item>
-        <item name="android:navigationBarColor">#fffdf7</item>
+        <item name="android:windowBackground">#FAFDFC</item>
+        <item name="android:colorAccent">#0F766E</item>
+        <item name="android:statusBarColor">#FAFDFC</item>
+        <item name="android:navigationBarColor">#FAFDFC</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>

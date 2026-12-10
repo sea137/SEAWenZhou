@@ -8,6 +8,7 @@ import { content, readState, saveState, shelf, updateBook, type BookContent, typ
 import { cleanupWritingState, createManuscript, manuscriptTitleLimit, writingPosition } from './drafts'
 import { MobileSyncPanel } from './sync-panel'
 import { Writer } from './writer'
+import './tokens.css'
 import './style.css'
 import './writer.css'
 

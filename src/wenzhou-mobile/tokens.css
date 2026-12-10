@@ -1,0 +1,177 @@
+/* 设计系统「青瓷 Verdigris」的设计变量（手机端副本）。
+   来源：design/wenzhou-app/tokens.css。只把主题别名扩到手机端所用的 paper/night：
+   paper 沿用浅色（:root），night 与 dark 共用深色变量；sepia 在 style.css 里只换纸面。 */
+:root,
+[data-theme="light"],
+[data-theme="paper"] {
+  color-scheme: light;
+
+  /* 中性：画布、表面、线、字 */
+  --color-bg: #FAFDFC;
+  --color-surface: #EFF5F3;
+  --color-surface-2: #E3EDEA;
+  --color-elevated: #FFFFFF;
+  --color-line: #D5E2DE;
+  --color-line-strong: #6B8781;
+  --color-text: #0F1F1D;
+  --color-muted: #47605B;
+
+  /* 交互：青瓷绿 */
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-soft: #E1F1EE;
+  --color-primary-ink: #FFFFFF;
+  --color-primary-text: #0F766E;
+
+  /* 分诊语义：只给告警与状态 */
+  --color-normal: #15803D;
+  --color-normal-strong: #166534;
+  --color-normal-soft: #E7F4EB;
+  --color-caution: #B45309;
+  --color-caution-strong: #92400E;
+  --color-caution-soft: #FBF0E1;
+  --color-critical: #B91C1C;
+  --color-critical-strong: #991B1B;
+  --color-critical-soft: #FBEBEB;
+  --color-status-ink: #FFFFFF;
+
+  --color-inverse: #0F1F1D;
+  --color-inverse-ink: #E6F0EE;
+  --color-overlay: rgb(15 31 29 / 0.40);
+  --color-nav: rgb(250 253 252 / 0.90);
+  --color-focus: rgb(15 118 110 / 0.40);
+  --color-track: #D5E2DE;
+  --color-knob: #FFFFFF;
+  --color-wave: #0F766E;
+  --color-wave-grid: #E3EDEA;
+
+  /* 阴影：只给浮起来的东西 */
+  --shadow-xs: 0 1px 2px rgb(15 31 29 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(15 31 29 / 0.05), 0 4px 12px -4px rgb(15 31 29 / 0.08);
+  --shadow-md: 0 2px 4px rgb(15 31 29 / 0.05), 0 12px 28px -10px rgb(15 31 29 / 0.12);
+  --ring-hairline: inset 0 0 0 1px var(--color-line);
+}
+
+:root {
+  /* 字体与阶梯 */
+  --font-sans: system-ui, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --numeric: tabular-nums;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 21px;
+  --text-3xl: 28px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --text-vital: 40px;
+  --text-vital-lg: 56px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.15;
+  --leading-snug: 1.4;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+  --tracking-title: -0.015em;
+  --tracking-vital: -0.02em;
+  --tracking-eyebrow: 0.08em;
+  --container: 1200px;
+  --gutter: 32px;
+  --measure: 36em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+  --target-min: 24px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+  --hairline: 1px;
+  --rule: 2px;
+  --z-nav: 50;
+  --z-overlay: 80;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+}
+
+/* 夜班病房：手机端 night 与网页 dark 共用这一组 */
+[data-theme="dark"],
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --color-bg: #0C1514;
+  --color-surface: #13211F;
+  --color-surface-2: #1B2E2B;
+  --color-elevated: #182826;
+  --color-line: #26403C;
+  --color-line-strong: #5E7D77;
+  --color-text: #E6F0EE;
+  --color-muted: #9DB5B0;
+
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #5EEAD4;
+  --color-primary-soft: #0F2E2A;
+  --color-primary-ink: #0C1514;
+  --color-primary-text: #2DD4BF;
+
+  --color-normal: #4ADE80;
+  --color-normal-strong: #86EFAC;
+  --color-normal-soft: #10291B;
+  --color-caution: #FBBF24;
+  --color-caution-strong: #FCD34D;
+  --color-caution-soft: #2B2210;
+  --color-critical: #F87171;
+  --color-critical-strong: #FCA5A5;
+  --color-critical-soft: #311718;
+  --color-status-ink: #0C1514;
+
+  --color-inverse: #E6F0EE;
+  --color-inverse-ink: #0F1F1D;
+  --color-overlay: rgb(0 0 0 / 0.56);
+  --color-nav: rgb(12 21 20 / 0.90);
+  --color-focus: rgb(45 212 191 / 0.50);
+  --color-track: #26403C;
+  --color-knob: #E6F0EE;
+  --color-wave: #2DD4BF;
+  --color-wave-grid: #1B2E2B;
+
+  --shadow-xs: 0 0 0 1px rgb(230 240 238 / 0.05);
+  --shadow-sm: 0 0 0 1px rgb(230 240 238 / 0.06), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 0 0 1px rgb(230 240 238 / 0.07), 0 16px 32px -12px rgb(0 0 0 / 0.6);
+  --ring-hairline: inset 0 0 0 1px var(--color-line);
+}
+
+/* ── 海京文舟 手机端补充变量：封面五色只取青瓷与石面两族 ── */
+:root {
+  --cover-1-bg: #0F766E;  --cover-1-ink: #FFFFFF;
+  --cover-2-bg: #1B2E2B;  --cover-2-ink: #E6F0EE;
+  --cover-3-bg: #D5E2DE;  --cover-3-ink: #0F1F1D;
+  --cover-4-bg: #E1F1EE;  --cover-4-ink: #0F766E;
+  --cover-5-bg: #EFF5F3;  --cover-5-ink: #47605B;
+
+  --font-serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+
+  --paper-warm-bg: #FBF8F1;
+  --paper-warm-ink: #2F2B26;
+  --paper-night-bg: #0C1514;
+  --paper-night-ink: #E6F0EE;
+}
