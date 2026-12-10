@@ -5,6 +5,7 @@ import { exportNovel } from './export'
 import { ReadingAppearance } from './text-appearance'
 import type { Preferences } from './text-layout'
 import { AddBookmark, NovelView } from './novel-view'
+import { PagedView } from './paged-view'
 import { readState, saveState, type BookContent, type BookState, type MobileBook, type MobileMark, type Place } from './storage'
 
 type Panel = 'contents' | 'marks' | 'settings' | 'note'
@@ -143,9 +144,11 @@ export function Reader({ book, data, prefs, setPrefs, close, notify }: {
       </div>}
     </header>}
     {!immersive && <progress className="reader-progress" max={book.count} value={chapter ? position.index + chapterRatio : visibleIndex + 1} aria-label={chapter ? '章节位置' : '页码位置'} />}
-    {chapter ? <NovelView key={chapter.id + ':' + revision} chapter={chapter} index={position.index} place={position}
+    {chapter ? (prefs.flip ? <PagedView key={chapter.id + ':' + revision} chapter={chapter} index={position.index} place={position}
       hasNext={position.index + 1 < book.count} layout={prefs} immersive={immersive} marks={marks} onPlace={changed} onGo={go} onTap={() => setImmersive(value => !value)}
-      onNote={mark => { setNote(mark); setNoteText(''); setPanel('note') }} />
+      onNote={mark => { setNote(mark); setNoteText(''); setPanel('note') }} /> : <NovelView key={chapter.id + ':' + revision} chapter={chapter} index={position.index} place={position}
+      hasNext={position.index + 1 < book.count} layout={prefs} immersive={immersive} marks={marks} onPlace={changed} onGo={go} onTap={() => setImmersive(value => !value)}
+      onNote={mark => { setNote(mark); setNoteText(''); setPanel('note') }} />)
       : data.kind !== 'novel' && <ComicView data={data} index={position.index} count={book.count} rtl={rtl} strip={strip} onGo={go} onPlace={changed} onTap={() => setImmersive(value => !value)} />}
     {immersive ? <button className="exit-immersion" aria-label="退出沉浸" onClick={() => setImmersive(false)}><Minimize size={18} /></button> : footer}
 
@@ -181,6 +184,8 @@ export function Reader({ book, data, prefs, setPrefs, close, notify }: {
         <div><strong>阅读主题</strong><div className="choices">{(['paper', 'sepia', 'night'] as const).map((theme, index) => <button key={theme}
           aria-pressed={prefs.theme === theme} onClick={() => setPrefs({ ...prefs, theme })}>{['纸白', '暖纸', '夜读'][index]}</button>)}</div></div>
         {chapter ? <>
+          <div><strong>翻页方式</strong><div className="choices">{[false, true].map((mode, index) => <button key={String(mode)}
+            aria-pressed={prefs.flip === mode} onClick={() => setPrefs({ ...prefs, flip: mode })}>{['上下滚动', '左右翻页'][index]}</button>)}</div></div>
           <ReadingAppearance layout={prefs} onChange={layout => setPrefs({ ...prefs, ...layout })} />
           {data.kind === 'novel' && <button className="secondary" onClick={() => {
             try { exportNovel(book, data, latest.current) } catch (error) { notify(error instanceof Error ? error.message : '无法导出备份。') }

@@ -29,6 +29,7 @@
   display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: 740px; align-self: center;
   padding: 18px clamp(17px, 5vw, 52px) 4px;
   font-family: var(--font-serif); color: var(--color-text);
+  background: var(--color-elevated); box-shadow: var(--shadow-sm);
 }
 .writer-paper input, .writer-paper textarea {
   color: var(--color-text); background: transparent; border: 0; outline: none; border-radius: 0; width: 100%;
@@ -38,6 +39,7 @@
 .writer-paper input:focus-visible, .writer-paper textarea:focus-visible { outline: none; box-shadow: none; }
 .writer-chapter-title {
   font-size: clamp(23px, 6vw, 32px); font-weight: var(--weight-bold); min-height: 48px; padding: 1px 0 9px;
+  border-bottom: var(--hairline) solid var(--color-line); margin-bottom: 6px;
 }
 .writer-body {
   min-height: 24px; flex: 1; resize: none; font-size: 19px; line-height: 1.9; padding: 7px 3px 24px 0;
@@ -50,13 +52,15 @@
   background: var(--color-nav); border-top: var(--hairline) solid var(--color-line);
   padding: 1px 11px calc(1px + env(safe-area-inset-bottom));
   color: var(--color-muted); font-size: var(--text-sm);
-  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 -6px 18px -12px rgb(15 31 29 / 0.12);
   z-index: var(--z-nav);
 }
 .writer-status > span:nth-child(2) { display: flex; gap: 4px; align-items: center; }
 .writer-status [data-state="saved"] { color: var(--color-primary-text); }
 .writer-status [data-state="error"] { color: var(--color-critical-strong); font-weight: var(--weight-bold); }
 .writer-status button { display: flex; align-items: center; gap: 6px; color: var(--color-primary-text); padding: 0 6px; }
+.writer-status > span:first-child { min-width: 48px; font-variant-numeric: var(--numeric); white-space: nowrap; }
 .writer-save {
   min-height: 44px; padding: 0 16px; border-radius: var(--radius-full);
   background: var(--color-primary-soft); color: var(--color-primary-text) !important;
@@ -138,7 +142,7 @@
 .writer-chapter-title { min-height: 41px; padding-bottom: 7px; font-size: clamp(21px, 5.6vw, 27px); }
 .writer-body { font-size: var(--text-size, 18px); line-height: var(--text-line, 1.67); padding-top: 4px; line-break: strict; }
 .writer-status { justify-content: flex-start; gap: 5px; }
-.writer-status .writer-save { margin-left: 2px; gap: 3px; white-space: nowrap; }
+.writer-status .writer-save { margin-left: 2px; gap: 3px; white-space: nowrap; min-height: 46px; }
 .writer-footer-actions { margin-left: auto; }
 .writer-footer-actions button, .writer-footer-actions button:last-child { min-width: 42px; }
 .writer-tool-list button { justify-content: flex-start; }

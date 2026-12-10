@@ -11,7 +11,7 @@ export interface ReadingLayout extends TextLayout {
   mode: 'auto' | 'prose' | 'lines'
   gap: number
 }
-export interface Preferences extends ReadingLayout { theme: Theme }
+export interface Preferences extends ReadingLayout { theme: Theme; flip: boolean }
 
 export const readingDefaults: ReadingLayout = { font: 20, face: 'serif', height: 1.76, margin: 20, gap: .5, mode: 'auto' }
 export const writingDefaults: TextLayout = { font: 18, face: 'sans', height: 1.67, margin: 18 }
@@ -33,6 +33,7 @@ export function readingPreferences(value: unknown): Preferences {
     ...textLayout(value, readingDefaults), theme: item?.theme === 'night' || item?.theme === 'sepia' ? item.theme : 'paper',
     mode: item?.mode === 'prose' || item?.mode === 'lines' ? item.mode : 'auto',
     gap: typeof item?.gap === 'number' && item.gap >= .2 && item.gap <= 1.2 ? item.gap : readingDefaults.gap,
+    flip: item?.flip === true,
   }
 }
 

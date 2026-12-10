@@ -615,6 +615,27 @@ try {
   await page.screenshot({ path: path.join(evidence, '新版诗文阅读.png') })
   checks.push('自动保留诗文行序和空行，点击正文收放工具，独立排版设置及续读锚点')
 
+  // 仿真翻页开关：默认竖滚不受影响，开启后左右翻页、滑动与截图
+  await button('阅读设置').click()
+  await button('左右翻页').click()
+  await button('关闭面板').click()
+  const paged = page.locator('.paged-scroll')
+  await expect(paged).toBeVisible()
+  const beforeProgress = await page.locator('.reader-title small').textContent()
+  const flip = await paged.evaluate(el => {
+    const point = x => new Touch({ identifier: 1, target: el, clientX: x, clientY: 700, pageX: x, pageY: 700, screenX: x, screenY: 700, radiusX: 1, radiusY: 1, rotationAngle: 0, force: 1 })
+    const start = point(300), end = point(80)
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start], targetTouches: [start], changedTouches: [start] }))
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], targetTouches: [], changedTouches: [end] }))
+    return true
+  })
+  assert.equal(flip, true)
+  await page.waitForTimeout(450)
+  const progress = await page.locator('.reader-title small').textContent()
+  assert.notEqual(progress, beforeProgress, '滑动后阅读进度应随之更新')
+  await page.screenshot({ path: path.join(evidence, '仿真翻页.png') })
+  checks.push('左右翻页模式可切换，滑动翻页与书页位移生效')
+
   assert.deepEqual(outside, [])
   assert.deepEqual(errors, [])
   console.log(JSON.stringify({ status: 'PASS', evidence, checks }, null, 2))
